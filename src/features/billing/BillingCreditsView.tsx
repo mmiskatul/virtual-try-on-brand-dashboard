@@ -108,6 +108,7 @@ export function BillingCreditsView({
   const quotaMax: number = billing?.subscription?.tryOnMonthlyQuota ?? profile.quotaMax;
   const quotaUsed: number = billing?.subscription?.tryOnUsed ?? profile.quotaUsed;
   const remaining: number = billing?.credits?.availableCredits ?? Math.max(0, quotaMax - quotaUsed);
+  const extraCredits: number = billing?.credits?.extraCredits ?? 0;
   const productLimit: number | null = billing?.subscription?.productLimit ?? null;
   const pct = Math.min(100, Math.round((quotaUsed / Math.max(1, quotaMax)) * 100));
   const completedCredits = safeSessions
@@ -156,6 +157,14 @@ export function BillingCreditsView({
           <KpiCard label="Credits left" value={remaining.toLocaleString()} icon={<Coins className="w-4 h-4" />} />
           <KpiCard label="Product limit" value={productLimit === null ? '-' : productLimit.toLocaleString()} icon={<FileText className="w-4 h-4" />} />
         </div>
+
+{extraCredits > 0 && (
+          <p className="text-xs text-slate-600">
+            Credits left includes <strong>{Math.max(0, remaining - extraCredits).toLocaleString()}</strong> from your monthly
+            allowance and <strong>{extraCredits.toLocaleString()}</strong> extra credits. Extra credits are used after the
+            allowance runs out.
+          </p>
+        )}
 
 <section id="usage" className="scroll-mt-24">
           <SectionCard
