@@ -15,7 +15,12 @@ const FOCUSABLE =
 export function useDialog<T extends HTMLElement = HTMLDivElement>(open: boolean, onClose: () => void) {
   const ref = useRef<T>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+
+  // Always call the latest onClose without re-running the effect below (which would move focus again).
+  // Declared first, so it has run before that effect does.
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
